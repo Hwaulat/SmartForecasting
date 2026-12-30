@@ -1,0 +1,249 @@
+/* Layout follows the available content width (including collapsed/expanded sidebar). */
+.forecast-layout {
+  container: forecasting / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  width: 100%;
+  padding-bottom: 4.75rem;
+}
+
+.forecast-layout > *,
+.forecast-layout [data-slot="card"],
+.forecast-layout [data-slot="card-header"],
+.forecast-layout [data-slot="card-content"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.forecast-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.forecast-banner-actions,
+.forecast-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.forecast-banner-actions > button {
+  max-width: 100%;
+  height: auto;
+  min-height: 2.5rem;
+  white-space: normal;
+  text-align: center;
+  padding-block: .5rem;
+}
+
+.forecast-section-actions {
+  justify-content: space-between;
+}
+
+.forecast-layout [data-slot="card"] {
+  gap: 1rem;
+}
+
+.forecast-layout .forecast-section-header {
+  gap: .5rem;
+  padding: 1.25rem 1rem 0;
+}
+
+.forecast-layout [data-slot="card-title"] {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.forecast-layout [data-slot="card-description"] {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.forecast-layout .forecast-section-content {
+  padding: 0 1rem 1.25rem;
+}
+
+.forecast-simulation-grid,
+.forecast-kpi-grid,
+.forecast-insights-grid,
+.forecast-chart-grid,
+.forecast-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.forecast-simulation-grid > *,
+.forecast-insights-grid > * {
+  min-width: 0;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.forecast-simulation-grid > div > div {
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.forecast-simulation-grid input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-block: .75rem;
+}
+
+.forecast-kpi-content {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1.25rem 1rem;
+}
+
+.forecast-kpi-content > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.forecast-kpi-content > :last-child,
+.forecast-layout [data-slot="card-title"] svg {
+  flex-shrink: 0;
+}
+
+.forecast-kpi-content p {
+  line-height: 1.45;
+}
+
+.forecast-chart-card .forecast-section-content {
+  margin-top: auto;
+}
+
+.forecast-chart-area {
+  min-width: 0;
+  width: 100%;
+  height: 19rem;
+}
+
+.forecast-layout .forecast-tabs {
+  gap: 1rem;
+  min-width: 0;
+}
+
+.forecast-layout .forecast-tabs-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+  width: 100%;
+  height: auto;
+  padding: .25rem;
+}
+
+.forecast-layout .forecast-tab-trigger {
+  min-width: 0;
+  min-height: 2.5rem;
+  height: auto;
+  padding: .625rem .75rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.forecast-layout .forecast-table-header {
+  gap: 1rem;
+}
+
+.forecast-filter-grid {
+  gap: .75rem;
+  align-items: stretch;
+}
+
+.forecast-filter-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.forecast-filter-grid > button {
+  width: 100%;
+  min-height: 2.5rem;
+}
+
+.forecast-filter-select [data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.forecast-filter-select svg {
+  flex-shrink: 0;
+}
+
+.forecast-pagination {
+  min-width: 0;
+  margin-top: .25rem;
+}
+
+.forecast-pagination > div,
+.forecast-pagination > div > div {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@container forecasting (min-width: 30rem) {
+  .forecast-kpi-grid,
+  .forecast-filter-grid,
+  .forecast-layout .forecast-tabs-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .forecast-layout .forecast-section-header {
+    padding-inline: 1.25rem;
+  }
+  .forecast-layout .forecast-section-content {
+    padding-inline: 1.25rem;
+  }
+  .forecast-banner,
+  .forecast-kpi-content {
+    padding: 1.25rem;
+  }
+}
+
+@container forecasting (min-width: 46rem) {
+  .forecast-simulation-grid,
+  .forecast-insights-grid,
+  .forecast-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .forecast-pagination > div {
+    justify-content: space-between;
+  }
+}
+
+@container forecasting (min-width: 60rem) {
+  .forecast-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .forecast-banner-actions {
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .forecast-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .forecast-chart-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .forecast-filter-grid {
+    grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)) minmax(0, .85fr) minmax(0, .95fr);
+  }
+}

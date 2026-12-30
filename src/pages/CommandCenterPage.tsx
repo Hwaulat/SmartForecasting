@@ -1,17 +1,16 @@
 import * as React from "react"
+import "./CommandCenterPage.css"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
   AlertTriangle,
   ArrowRight,
-  Bot,
   Check,
   CheckCheck,
   Download,
   Factory,
   RotateCcw,
   Search,
-  Send,
   SlidersHorizontal,
   Sparkles,
   TrendingUp,
@@ -51,12 +50,6 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { stores } from "@/data/stores"
 import { skus, skuByCode } from "@/data/skus"
 import { getForecastDataset, rowFor, sisaStokLayakJual, WEEK_LABEL } from "@/data/forecast"
-import {
-  generateAssistantReply,
-  QUICK_PROMPTS,
-  type AssistantReply,
-} from "@/lib/aiAssistant"
-import { cn } from "@/lib/utils"
 
 const ALL = "__all__"
 
@@ -117,13 +110,6 @@ export default function CommandCenterPage() {
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
   const [approved, setApproved] = React.useState<Set<string>>(new Set())
-
-  // Inline AI Command Prompt
-  const [promptInput, setPromptInput] = React.useState("")
-  const [lastQuery, setLastQuery] = React.useState<string | null>(null)
-  const [aiReply, setAiReply] = React.useState<AssistantReply | null>(() =>
-    generateAssistantReply("Ringkasan rencana produksi")
-  )
 
   const dataset = React.useMemo(() => getForecastDataset(), [])
 
@@ -263,23 +249,15 @@ export default function CommandCenterPage() {
     toast.success(`${normal.length} baris berstatus Aman disetujui.`)
   }
 
-  function runPrompt(q: string) {
-    const trimmed = q.trim()
-    if (!trimmed) return
-    setLastQuery(trimmed)
-    setAiReply(generateAssistantReply(trimmed))
-    setPromptInput("")
-  }
-
   const isSimulated = forecastAdjPct !== 0 || bufferPct !== 5 || urgentThresholdPct !== 15
 
   return (
-    <div className="space-y-5">
+    <div className="forecast-layout">
       {/* Header Banner */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-1">
+      <div className="forecast-banner rounded-2xl border border-border bg-card shadow-xs">
+        <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-brand text-brand-foreground">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground">
               <Sparkles className="size-4" />
             </div>
             <h1 className="text-lg font-bold tracking-tight">Smart Forecasting</h1>
@@ -291,7 +269,7 @@ export default function CommandCenterPage() {
             {skus.length} SKU.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="forecast-banner-actions">
           <Button
             variant="outline"
             size="sm"
@@ -327,10 +305,10 @@ export default function CommandCenterPage() {
 
       {/* What-If Simulation Controls */}
       <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="forecast-section-header">
+          <div className="forecast-section-actions">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="size-4 text-brand" />
+              <SlidersHorizontal className="size-4 shrink-0 text-brand" />
               <CardTitle className="text-sm">Simulasi What-If Forecast &amp; Produksi</CardTitle>
             </div>
             <Button
@@ -347,8 +325,8 @@ export default function CommandCenterPage() {
             Geser parameter di bawah untuk menyimulasikan perubahan demand, buffer pabrik, atau ambang batas urgent secara real-time.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <CardContent className="forecast-section-content">
+          <div className="forecast-simulation-grid">
             <div className="space-y-1.5 rounded-xl border border-border bg-muted/30 p-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium">Penyesuaian Forecast</span>
@@ -418,9 +396,9 @@ export default function CommandCenterPage() {
       </Card>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="forecast-kpi-grid">
         <Card>
-          <CardContent className="flex items-center justify-between p-4">
+          <CardContent className="forecast-kpi-content">
             <div>
               <p className="text-xs text-muted-foreground">Forecast Hari Ini</p>
               <p className="mt-1 text-2xl font-bold">{totalForecastToday.toLocaleString("id-ID")}</p>
@@ -435,7 +413,7 @@ export default function CommandCenterPage() {
         </Card>
 
         <Card>
-          <CardContent className="flex items-center justify-between p-4">
+          <CardContent className="forecast-kpi-content">
             <div>
               <p className="text-xs text-muted-foreground">Rekomendasi Kirim</p>
               <p className="mt-1 text-2xl font-bold">{totalKirim.toLocaleString("id-ID")}</p>
@@ -450,7 +428,7 @@ export default function CommandCenterPage() {
         </Card>
 
         <Card>
-          <CardContent className="flex items-center justify-between p-4">
+          <CardContent className="forecast-kpi-content">
             <div>
               <p className="text-xs text-muted-foreground">Rencana Produksi</p>
               <p className="mt-1 text-2xl font-bold text-brand">
@@ -467,7 +445,7 @@ export default function CommandCenterPage() {
         </Card>
 
         <Card>
-          <CardContent className="flex items-center justify-between p-4">
+          <CardContent className="forecast-kpi-content">
             <div>
               <p className="text-xs text-muted-foreground">Alert Stok Urgent</p>
               <p className="mt-1 text-2xl font-bold text-[var(--badge-red-text)]">
@@ -484,17 +462,17 @@ export default function CommandCenterPage() {
         </Card>
       </div>
 
-      {/* AI Insights + Inline AI Assistant Command Bar */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
-          <CardHeader className="pb-3">
+      {/* AI Insights */}
+      <div className="min-w-0">
+        <Card>
+          <CardHeader className="forecast-section-header">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Sparkles className="size-4 text-brand" />
               Ringkasan &amp; Rekomendasi AI
             </CardTitle>
             <CardDescription>Sorotan otomatis dari data forecast, stok, dan retur.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2.5 text-xs">
+          <CardContent className="forecast-section-content forecast-insights-grid text-xs leading-relaxed">
             <div className="rounded-xl border border-[var(--badge-red-text)]/20 bg-[var(--badge-red-bg)] p-3">
               <div className="font-semibold text-[var(--badge-red-text)]">
                 Prioritas Pengiriman Urgent ({urgentRows.length} item)
@@ -543,118 +521,18 @@ export default function CommandCenterPage() {
             )}
           </CardContent>
         </Card>
-
-        {/* Inline AI Prompt Console */}
-        <Card className="flex flex-col lg:col-span-7">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Bot className="size-4 text-brand" />
-              Konsol Tanya AI Cepat
-            </CardTitle>
-            <CardDescription>
-              Tanyakan detail SKU, toko, status urgent, atau rencana produksi langsung di sini.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_PROMPTS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => runPrompt(p)}
-                  className={cn(
-                    "rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium transition-colors hover:border-brand/50 hover:bg-brand/5 hover:text-brand",
-                    lastQuery === p && "border-brand bg-brand/10 text-brand"
-                  )}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-
-            {aiReply && (
-              <div className="rounded-xl border border-border bg-muted/20 p-3.5 text-xs space-y-2.5">
-                {lastQuery && (
-                  <div className="text-[11px] font-medium text-muted-foreground">
-                    Pertanyaan: <span className="text-foreground">“{lastQuery}”</span>
-                  </div>
-                )}
-                <p className="leading-relaxed">{aiReply.text}</p>
-                {aiReply.metrics && (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {aiReply.metrics.map((m) => (
-                      <div key={m.label} className="rounded-lg border border-border bg-card px-2.5 py-2">
-                        <div className="text-[10px] text-muted-foreground">{m.label}</div>
-                        <div className="text-xs font-bold">{m.value}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {aiReply.items && aiReply.items.length > 0 && (
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    {aiReply.items.slice(0, 4).map((item, idx) => (
-                      <div
-                        key={`${item.title}-${idx}`}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold">{item.title}</div>
-                          {item.subtitle && (
-                            <div className="truncate text-[10px] text-muted-foreground">
-                              {item.subtitle}
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="font-semibold">{item.value}</span>
-                          {item.badge && (
-                            <Badge variant={item.badge.variant} className="h-4 px-1.5 text-[10px]">
-                              {item.badge.label}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                runPrompt(promptInput)
-              }}
-              className="flex items-center gap-2"
-            >
-              <Input
-                value={promptInput}
-                onChange={(e) => setPromptInput(e.target.value)}
-                placeholder="Ketik pertanyaan, mis. 'Cek FHGI KH355' atau 'Total produksi CW355'..."
-                className="h-9 flex-1 text-xs"
-              />
-              <Button
-                type="submit"
-                variant="brand"
-                size="sm"
-                disabled={!promptInput.trim()}
-              >
-                <Send className="size-3.5" /> Tanya
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader className="pb-2">
+      <div className="forecast-chart-grid">
+        <Card className="forecast-chart-card">
+          <CardHeader className="forecast-section-header">
             <CardTitle className="text-sm">Kebutuhan Kirim vs Buffer Produksi per SKU</CardTitle>
             <CardDescription>Komposisi total rencana produksi ({bufferPct}% buffer).</CardDescription>
           </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
+          <CardContent className="forecast-section-content">
+            <div className="forecast-chart-area">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <BarChart data={simPlan} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                 <XAxis dataKey="skuCode" tick={{ fontSize: 11 }} />
@@ -665,16 +543,18 @@ export default function CommandCenterPage() {
                 <Bar dataKey="buffer" name={`Buffer (${bufferPct}%)`} stackId="a" fill="#ff6900" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
-          <CardHeader className="pb-2">
+        <Card className="forecast-chart-card">
+          <CardHeader className="forecast-section-header">
             <CardTitle className="text-sm">Top 8 Toko Kebutuhan Kirim Tertinggi</CardTitle>
             <CardDescription>Prioritas distribusi hari ini.</CardDescription>
           </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
+          <CardContent className="forecast-section-content">
+            <div className="forecast-chart-area">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <BarChart
                 data={topStore.slice(0, 8)}
                 layout="vertical"
@@ -687,32 +567,33 @@ export default function CommandCenterPage() {
                 <Bar dataKey="kirim" name="Rekomendasi Kirim" fill="#1f5aa6" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Action Tables */}
-      <Tabs defaultValue="dispatch" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="dispatch">Prioritas Kirim Toko ({filteredRecs.length})</TabsTrigger>
-          <TabsTrigger value="production">Rencana Produksi Pabrik ({simPlan.length} SKU)</TabsTrigger>
+      <Tabs defaultValue="dispatch" className="forecast-tabs">
+        <TabsList className="forecast-tabs-list">
+          <TabsTrigger value="dispatch" className="forecast-tab-trigger">Prioritas Kirim Toko ({filteredRecs.length})</TabsTrigger>
+          <TabsTrigger value="production" className="forecast-tab-trigger">Rencana Produksi Pabrik ({simPlan.length} SKU)</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="dispatch">
+        <TabsContent value="dispatch" className="min-w-0">
           <Card>
-            <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <CardHeader className="forecast-section-header forecast-table-header">
               <div>
                 <CardTitle className="text-sm">Daftar Prioritas Kirim</CardTitle>
                 <CardDescription>
                   Diurutkan otomatis: status Urgent paling atas, lalu volume kirim terbesar.
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative">
+              <div className="forecast-filter-grid">
+                <div className="relative min-w-0">
                   <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     placeholder="Cari toko / SKU..."
-                    className="h-9 w-44 pl-8 text-xs"
+                    className="h-10 w-full min-w-0 pl-8 text-xs"
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value)
@@ -727,7 +608,7 @@ export default function CommandCenterPage() {
                     setPage(1)
                   }}
                 >
-                  <SelectTrigger className="h-9 w-40 text-xs">
+                  <SelectTrigger className="forecast-filter-select h-10 w-full min-w-0 text-xs">
                     <SelectValue placeholder="Semua Toko" />
                   </SelectTrigger>
                   <SelectContent>
@@ -746,7 +627,7 @@ export default function CommandCenterPage() {
                     setPage(1)
                   }}
                 >
-                  <SelectTrigger className="h-9 w-40 text-xs">
+                  <SelectTrigger className="forecast-filter-select h-10 w-full min-w-0 text-xs">
                     <SelectValue placeholder="Semua SKU" />
                   </SelectTrigger>
                   <SelectContent>
@@ -773,9 +654,9 @@ export default function CommandCenterPage() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="pb-5">
-              <div className="overflow-x-auto rounded-lg border border-border scrollbar-thin">
-                <Table>
+            <CardContent className="forecast-section-content">
+              <div className="min-w-0 overflow-hidden rounded-lg border border-border">
+                <Table className="min-w-[780px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Toko</TableHead>
@@ -847,7 +728,7 @@ export default function CommandCenterPage() {
                   </TableBody>
                 </Table>
               </div>
-              <TablePagination
+              <div className="forecast-pagination"><TablePagination
                 page={safePage}
                 pageCount={pageCount}
                 pageSize={pageSize}
@@ -857,22 +738,22 @@ export default function CommandCenterPage() {
                   setPageSize(size)
                   setPage(1)
                 }}
-              />
+              /></div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="production">
+        <TabsContent value="production" className="min-w-0">
           <Card>
-            <CardHeader>
+            <CardHeader className="forecast-section-header">
               <CardTitle className="text-sm">Rencana Produksi Pabrik per SKU</CardTitle>
               <CardDescription>
                 Akumulasi kebutuhan kirim seluruh toko ditambah buffer keamanan {bufferPct}%.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pb-5">
-              <div className="overflow-x-auto rounded-lg border border-border scrollbar-thin">
-                <Table>
+            <CardContent className="forecast-section-content">
+              <div className="min-w-0 overflow-hidden rounded-lg border border-border">
+                <Table className="min-w-[960px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Kode SKU</TableHead>
