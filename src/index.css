@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-sans: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --radius: 0.625rem;
+
+  /* shadcn semantic tokens — persis dari design-system.md JFE MMS */
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: oklch(0.145 0 0);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #030213;
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: #717182;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --input: transparent;
+  --input-background: #f3f3f5;
+  --switch-background: #cbced4;
+  --ring: oklch(0.708 0 0);
+
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  /* Sidebar — persis hasil capture dashboard asli (§5.1 design-system.md):
+     navy gelap custom #0d1b2e, BUKAN abu-abu netral shadcn starter. */
+  --sidebar: #0d1b2e;
+  --sidebar-foreground: #7a9bbe;
+  --sidebar-primary: #1f5aa6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* Brand override — biru JFE, DIPAKAI untuk primary action (Sign In, CTA utama,
+     sidebar item aktif) — BUKAN token --primary bawaan shadcn, lihat catatan
+     di design-system.md §3. */
+  --brand: #1f5aa6;
+  --brand-hover: #1a4e8f;
+  --brand-foreground: #ffffff;
+  --brand-shadow: 0 10px 20px rgba(35, 95, 185, 0.22);
+
+  /* Secondary action (oranye) — persis tombol "Download Report" / "Validate
+     Sparepart" di app asli, §5.6 design-system.md. */
+  --accent-orange: #ff6900;
+  --accent-orange-foreground: #ffffff;
+
+  /* Status urgent / warning tambahan untuk forecasting (bukan dari ref, proto only) */
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+
+  /* Badge dua-nada persis per modul asli (§5.5 design-system.md) — bg shade-50
+     + teks shade-700/800 dari warna yang sama, pill, border 1px 20% opacity. */
+  --badge-blue-bg: #eff6ff;
+  --badge-blue-text: #1447e6;
+  --badge-red-bg: #fef2f2;
+  --badge-red-text: #c10007;
+  --badge-cyan-bg: #ecfeff;
+  --badge-cyan-text: #007595;
+  --badge-purple-bg: #faf5ff;
+  --badge-purple-text: #8200db;
+  --badge-amber-bg: #fffbeb;
+  --badge-amber-text: #bb4d00;
+  --badge-green-bg: #f0fdf4;
+  --badge-green-text: #008235;
+  --badge-gray-bg: #f3f4f6;
+  --badge-gray-text: #4a5565;
+
+  /* Notification bell badge */
+  --notif-badge: #fb2c36;
+}
+
+.dark {
+  /* Dark mode — persis hasil toggle di app asli (§5.8): bg hampir hitam,
+     card slate-800-ish, badge & sidebar tetap sama. */
+  --background: #0a0a0a;
+  --foreground: #f5f5f5;
+  --card: #1e2939;
+  --card-foreground: #f5f5f5;
+  --popover: #1e2939;
+  --popover-foreground: #f5f5f5;
+  --muted: #27303f;
+  --muted-foreground: #9aa4b2;
+  --accent: #27303f;
+  --accent-foreground: #f5f5f5;
+  --border: rgba(255, 255, 255, 0.1);
+  --input-background: #27303f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-orange-foreground: var(--accent-orange-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-notif-badge: var(--notif-badge);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: oklch(0.85 0 0);
+    border-radius: 9999px;
+  }
+}
